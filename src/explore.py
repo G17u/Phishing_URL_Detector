@@ -10,13 +10,20 @@ print(df.info())
 print(df["label"].value_counts())
 print(df["label"].value_counts(normalize=True))
 print(df.duplicated().sum())
-print(df.sample(20, random_state=17))
+# print(df.sample(20, random_state=17))
 
 # Adding IsPhishing column to dataset: 0 if legit URL, 1 if Phishing URL
 
 df["IsPhishing"] = 1 - df["label"]
 
-print(df.sample(20, random_state=17))
+# print(df.sample(20, random_state=17))
+
+
 
 from_url = df["URL"].str.lower().str.contains("bank").astype(int)
+print(df["Bank"].mean())
 print((from_url == df["Bank"]).mean())
+print(from_url.mean())
+
+new_df = df[df["URL"].str.lower().str.contains("bank")]
+print(new_df["Bank"].mean())
