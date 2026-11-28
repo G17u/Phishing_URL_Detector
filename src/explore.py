@@ -27,3 +27,8 @@ print(from_url.mean())
 
 new_df = df[df["URL"].str.lower().str.contains("bank")]
 print(new_df["Bank"].mean())
+print(df["CharContinuationRate"][:20])
+
+for i in range(0, 30):
+    print(df["URL"][i])
+    print(df["NoOfLettersInURL"][i])
