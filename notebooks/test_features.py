@@ -1,35 +1,29 @@
-from collections import Counter
 import pandas as pd
-from src.features import extract_features, InvalidURLError
 
-df = pd.read_csv("data/Phishing_URL_Dataset.csv")
-df["IsPhishing"] = 1 - df["label"]
+data = pd.read_csv("data/features.csv")
 
-rows = []          # i dizionari di feature degli URL accettati
-kept_idx = []      # a quale riga del df corrispondono
-rejected = []      # (indice, motivo) degli URL scartati
-bugs = []          # errori inattesi: servono per il debug
+print(data.shape)
 
-for idx, url in df["URL"].items():
-    try:
-        rows.append(extract_features(url))
-        kept_idx.append(idx)
-    except InvalidURLError as e:
-        rejected.append((idx, str(e)))
-    except Exception as e:
-        bugs.append((idx, url, repr(e)))
+# high special_char_ratio probably is a good indicator of phishing url
+# high char_continuation_rate probably is a good indicator of a real url
+# high num_at probably indicates phishing url
 
-print("accettati:", len(rows))
-print("scartati: ", len(rejected))
-print("bug:      ", len(bugs))
-print(Counter(reason for _, reason in rejected))
+#used these lines to analyze the dataset
+'''
+print(f"Mean: ")
+print(data.groupby('IsPhishing').mean().T)
+print(f"Median: ")
+print(data.groupby('IsPhishing').median().T)
+print(f"Standard deviation: ")
+print(data.groupby('IsPhishing').std().T)
+'''
 
-rej = pd.DataFrame(rejected, columns=["idx", "reason"]).set_index("idx")
-rej = rej.join(df["IsPhishing"])
-print(rej.groupby(["reason", "IsPhishing"]).size())
+# checking dataset bias
+not_phishing = data[data["IsPhishing"] == 0]
+phishing = data[data["IsPhishing"] == 1]
+stessa_len_e_https = phishing[(phishing["url_len"] == phishing["domain_len"]) & (phishing["is_https"] == 1)]
 
-feats = pd.DataFrame(rows, index=kept_idx)
-data = feats.join(df["IsPhishing"])
-print(data.shape, data.isna().sum().sum())
+print(len(stessa_len_e_https) / len(phishing))
 
-data.to_csv("data/features.csv", index=False)
+print(stessa_len_e_https.mean())
+print(not_phishing.mean())
