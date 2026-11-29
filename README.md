@@ -121,14 +121,6 @@ Results (to be filled in):
 I expect a large drop on the realistic set, especially in the false positive rate on legitimate URLs.
 The size of that drop is the main result of this project, more than the accuracy on the original split.
 
-## Ideas for improvement
-
-- Remove features that encode the dataset artefact (`is_https`, `num_equals`, ...) and measure what is lost.
-- Find an additional source of legitimate URLs with paths and queries (and document which new bias it introduces).
-- URL entropy, bait words in the path, TLD encoding (not ordinal: one-hot, frequency or embedding).
-- Character-level model (embedding + 1D CNN) compared with the MLP.
-- Service with FastAPI or Gradio.
-
 ## Setup
 
 ```bash
