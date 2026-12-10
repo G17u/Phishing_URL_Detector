@@ -44,6 +44,8 @@ conf_matrix = confusion_matrix(y_val, pred)
 print(f"Confusion matrix: ")
 print(conf_matrix)
 
+print()
+
 print(f"Precision: ", conf_matrix[1][1] / (conf_matrix[1][1] + conf_matrix[0][1]))
 
 print(f"Recall: ", conf_matrix[1][1] / (conf_matrix[1][1] + conf_matrix[1][0]))
@@ -51,6 +53,7 @@ print(f"Recall: ", conf_matrix[1][1] / (conf_matrix[1][1] + conf_matrix[1][0]))
 
 
 #testing how a single tree would choose the questions
-
+print()
+print(f"Testing how a single tree would choose the questions: max_depth = 3")
 tree = DecisionTreeClassifier(max_depth=3, random_state=42).fit(X_train, y_train)
 print(export_text(tree, feature_names=FEATURE_NAMES))
