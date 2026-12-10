@@ -1,0 +1,55 @@
+(235781, 17)
+Mean: 
+IsPhishing                      0          1
+url_len                 15.228610  36.728290
+is_https                 1.000000   0.487293
+is_domain_ip             0.000000   0.006024
+domain_len              15.228610  22.807195
+tld_len                  2.723382   2.802836
+char_continuation_rate   0.738192   0.588302
+num_of_labels            2.161661   2.755209
+num_letters             13.933148  28.311312
+letter_ratio             0.907153   0.799891
+num_digits               0.050597   4.219447
+digit_ratio              0.004105   0.081452
+num_equals               0.000000   0.139521
+num_qmarks               0.000000   0.068205
+num_ampersand            0.000000   0.084176
+num_at                   0.000000   0.017091
+special_char_ratio       0.088742   0.118657
+Median: 
+IsPhishing                      0          1
+url_len                 15.000000  26.000000
+is_https                 1.000000   0.000000
+is_domain_ip             0.000000   0.000000
+domain_len              15.000000  20.000000
+tld_len                  3.000000   3.000000
+char_continuation_rate   0.785714   0.583333
+num_of_labels            2.000000   3.000000
+num_letters             14.000000  20.000000
+letter_ratio             0.923077   0.840000
+num_digits               0.000000   0.000000
+digit_ratio              0.000000   0.000000
+num_equals               0.000000   0.000000
+num_qmarks               0.000000   0.000000
+num_ampersand            0.000000   0.000000
+num_at                   0.000000   0.000000
+special_char_ratio       0.076923   0.117647
+Standard deviation: 
+IsPhishing                     0          1
+url_len                 4.815612  46.180371
+is_https                0.000000   0.499841
+is_domain_ip            0.000000   0.077380
+domain_len              4.815612  12.792506
+tld_len                 0.516913   0.719603
+char_continuation_rate  0.130691   0.187113
+num_of_labels           0.404076   0.808977
+num_letters             4.782887  33.474853
+letter_ratio            0.050792   0.135359
+num_digits              0.350326  11.213683
+digit_ratio             0.029179   0.123211
+num_equals              0.000000   0.860285
+num_qmarks              0.000000   0.290380
+num_ampersand           0.000000   0.715505
+num_at                  0.000000   0.153027
+special_char_ratio      0.040027   0.044743

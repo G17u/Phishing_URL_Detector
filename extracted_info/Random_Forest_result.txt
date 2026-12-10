@@ -1,0 +1,22 @@
+Confusion matrix: 
+[[20222    50]
+ [  143 14948]]
+
+Precision:  0.9966662221629551
+Recall:  0.9905241534689551
+
+Testing how a single tree would choose the questions: max_depth = 3
+|--- is_https <= 0.50
+|   |--- class: 1
+|--- is_https >  0.50
+|   |--- url_len <= 25.50
+|   |   |--- digit_ratio <= 0.02
+|   |   |   |--- class: 0
+|   |   |--- digit_ratio >  0.02
+|   |   |   |--- class: 1
+|   |--- url_len >  25.50
+|   |   |--- letter_ratio <= 0.92
+|   |   |   |--- class: 1
+|   |   |--- letter_ratio >  0.92
+|   |   |   |--- class: 0
+
