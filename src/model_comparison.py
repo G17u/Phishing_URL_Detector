@@ -105,4 +105,4 @@ print()
 print(f"Precision: ", conf_matrix[1][1] / (conf_matrix[1][1] + conf_matrix[0][1]))
 print(f"Recall: ", conf_matrix[1][1] / (conf_matrix[1][1] + conf_matrix[1][0]))
 
-print("PR-AUC PyTorch:", average_precision_score(label_test_rf, py_probs.numpy()))
+print("PR-AUC PyTorch:", average_precision_score(label_test_pytorch, py_probs.numpy()))
