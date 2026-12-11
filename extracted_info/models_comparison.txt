@@ -1,0 +1,24 @@
+Finished upload of models!!
+
+
+--------------------------------
+
+Random Forest testing and results: 
+Confusion matrix (threshold = 0.5): 
+[[20189    44]
+ [  154 14580]]
+
+Precision:  0.9969912472647703
+Recall:  0.9895479842541062
+PR-AUC RF:  0.9975564051869986
+
+--------------------------------
+
+Pytorch deep learing model testing and results: 
+Confusion matrix (threshold = 0.5): 
+[[20207    26]
+ [  156 14578]]
+
+Precision:  0.998219665844974
+Recall:  0.9894122437898738
+PR-AUC PyTorch: 0.9973943034424848

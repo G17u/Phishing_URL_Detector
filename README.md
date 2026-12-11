@@ -1,131 +1,68 @@
-# Phishing URL Detector (PyTorch)
+# Phishing URL Detector
 
-Given **only a URL string**, estimate the probability that it is a phishing URL.
-Everything runs locally (Python 3.12, PyTorch on CPU, scikit-learn, pandas).
+Estimates whether a URL is phishing using **only the URL string**: no page download, no external lookups.
+A Random Forest and a PyTorch neural network are trained on 16 hand-crafted features and compared.
 
-> **Status:** feature extraction done, dataset analysed, model training in progress.
-> The most important section of this README is [Dataset limitations](#dataset-limitations),
-> because it explains why a high accuracy on this dataset should not be trusted on its own.
+## Results
 
-## Approach
+Test set: 34,967 URLs (20,233 legitimate, 14,734 phishing), decision threshold 0.5.
 
-1. Compute 16 hand-crafted features from the URL string (`src/features.py`).
-2. Train a Random Forest baseline, then an MLP in PyTorch that has to beat it.
-3. Evaluate with precision, recall, confusion matrix and a chosen decision threshold.
-4. Evaluate **also** on a small hand-made test set of realistic legitimate URLs (see below).
+| Model | Precision | Recall | PR-AUC | False positives | Missed phishing |
+|---|---|---|---|---|---|
+| Random Forest | 99.70% | 98.95% | 0.9976 | 44 | 154 |
+| PyTorch MLP | 99.82% | 98.94% | 0.9974 | 26 | 156 |
 
-### Features
+The two models are practically equivalent: the MLP raises fewer false alarms at threshold 0.5, while the PR-AUC gap is negligible.
 
-`url_len`, `is_https`, `is_domain_ip`, `domain_len`, `tld_len`, `char_continuation_rate`,
-`num_of_labels`, `num_letters`, `letter_ratio`, `num_digits`, `digit_ratio`, `num_equals`,
-`num_qmarks`, `num_ampersand`, `num_at`, `special_char_ratio`.
+**These numbers do not measure real-world performance.** See below.
 
-`url_len` and the character counts are computed on the URL **without scheme and without a leading `www.`**.
+## Main finding: the dataset is biased
 
-### Input validation
+Almost all legitimate URLs in the dataset are bare homepages, unlike real traffic.
 
-`extract_features` rejects malformed input with `InvalidURLError` (empty URL, control characters
-also hidden behind `%` encoding, malformed URL, missing host, scheme other than http/https) and
-with `URLTooLongError` above `MAX_LEN_URL = 3000` characters.
-On the full dataset this discards 14 of 235,795 rows (0.006%), **all of them phishing**
-(8 too long, 6 with invalid characters). The threshold was raised from 500 to 3000 based on
-the data: 500 discarded about 120 URLs, 1000 discarded 19, 3000 discards 8.
-In a deployed service, an anomalous URL should probably be reported as "suspicious" rather than "invalid",
-since every rejected URL in the dataset was phishing.
-
-## Data
-
-Kaggle CSV with 235,795 rows and 56 columns (probably PhiUSIIL). 57% legitimate, 43% phishing.
-The original label is inverted (`label = 1` means legitimate), so `IsPhishing = 1 - label` is used.
-The trivial baseline (always predict "legitimate") scores 57%.
-
-### Leakage control
-
-The model only receives the URL string, so I excluded:
-
-- columns that need the HTML page (e.g. `NoOfExternalRef`, `LineOfCode`, `Title`);
-- three columns that are statistics computed on the dataset itself
-  (`URLSimilarityIndex`, `TLDLegitimateProb`, `URLCharProb`);
-- `FILENAME`.
-
-Planned: split by **domain**, so that URLs of the same domain never end up in different sets.
-
-## Dataset limitations
-
-The feature table (235,781 rows) shows that **legitimate URLs in this dataset are almost all bare homepages**.
-
-| Feature (mean) | Legitimate | Phishing |
+| Mean value | Legitimate | Phishing |
 |---|---|---|
-| `is_https` | 1.000 | 0.487 |
-| `url_len` | 15.2286 | 36.7 |
-| `domain_len` | 15.2286 | 22.8 |
-| `num_equals`, `num_qmarks`, `num_ampersand`, `num_at` | exactly 0 | 0.14 / 0.07 / 0.08 / 0.017 |
-| `num_digits` | 0.05 | 4.2 |
+| Uses https | 100% | 49% |
+| URL length (characters) | 15.2 | 36.7 |
+| Digits per URL | 0.05 | 4.2 |
+| `=`, `?`, `&`, `@` | never | present |
 
-What this means:
+- No legitimate URL has a path or query string, and all of them use https.
+- Only about 2.2% of phishing URLs look the same way (https, nothing after the host).
+- So the rule "no https, or anything after the host, means phishing" would reach about 99% accuracy with no learning (estimated from these figures, not measured).
+- The models can learn this shortcut. A legitimate link such as `http://example.com` or `https://example.com/offer?utm_source=mail` is likely to be misclassified.
 
-- **`url_len` and `domain_len` are identical for legitimate URLs** (same mean to the last digit):
-  no legitimate URL has a path, a query string or a fragment.
-- **Every legitimate URL uses https**, and none contains `=`, `?`, `&` or `@`.
-- Their `url_len` has a standard deviation of only 4.8: they are short, clean domains,
-  most likely taken from a ranking of popular sites.
+The takeaway of this project is that a very high score on a test split is not enough: the data it comes from has to be representative.
 
-None of this matches real traffic. `http://google.com` is legitimate but has `is_https = 0`.
-A newsletter link such as `https://example.com/offer?utm_source=mail&utm_campaign=x` is legitimate
-but has a path, `?`, `=` and `&`. Long URLs with many digits are normal on real sites.
+## How it works
 
-### Consequences
+**Data.** Kaggle CSV with 235,795 URLs (probably PhiUSIIL), 57% legitimate and 43% phishing.
+14 URLs rejected by input validation (too long or with invalid characters, all phishing) leave 235,781, split into train (165,451), validation (35,363) and test (34,967). The split is by domain, so URLs of the same domain never end up in different sets.
 
-- **Sampling bias:** the sample does not represent the URLs the model will see in use.
-- **Shortcut learning:** the model can learn "anything after the host, or no https, means phishing".
-  A hand-written rule based on exactly that would already classify almost all phishing correctly
-  (only 2.23% of phishing URLs have https and no path/query) and never misclassify a legitimate URL,
-  i.e. an accuracy around 99% with no learning at all (derived from the figures above, to be confirmed by running it).
-- **Distribution shift:** an accuracy close to 99% on the test split would therefore say little about real-world performance.
-- This is **not data leakage**: the model does not see forbidden information, the sample is simply unrepresentative.
+**No leakage.** Columns that require the HTML page, statistics computed on the dataset itself and the file name are excluded.
 
-### A subtler shortcut
+**Features** (`src/features.py`):
 
-On the hard subset (phishing URLs with https and no path, 2.23% of phishing, roughly 2,200 rows),
-the host alone still separates the classes well:
+- length: `url_len`, `domain_len`, `tld_len`, `num_of_labels`
+- scheme and host: `is_https`, `is_domain_ip`
+- composition: `num_letters`, `letter_ratio`, `num_digits`, `digit_ratio`, `special_char_ratio`, `char_continuation_rate`
+- symbols: `num_equals`, `num_qmarks`, `num_ampersand`, `num_at`
 
-| Feature (mean) | Hard phishing | Legitimate |
-|---|---|---|
-| `domain_len` | 29.3 | 15.2 |
-| `num_digits` | 4.77 | 0.05 |
-| `digit_ratio` | 0.120 | 0.004 |
-| `char_continuation_rate` | 0.51 | 0.74 |
-| `num_of_labels` | 3.11 | 2.16 |
+**Neural network** (`src/DL_Model.py`): layers 16 → 32 → 16 → 8 → 1, Leaky ReLU, sigmoid output.
+Binary cross-entropy, Adam, learning rate reduced on plateau, early stopping on validation loss.
+Features are standardised with the mean and standard deviation of the training set.
 
-But the legitimate domains are short, clean and have two labels, so the model may learn
-"short clean domain = legitimate", which would fail on `mail.google.com` or `miaazienda-srl.it`.
+## Usage
 
-## Mitigation: hand-made realistic test set
-
-Since the training data cannot be fixed cheaply, I evaluate the models on an additional
-test set built by hand (`data/realistic_test.csv`, not used for training):
-
-- legitimate URLs with paths, query parameters, tracking parameters, fragments, `http://`,
-  subdomains, long domains with hyphens and digits, non-English TLDs;
-- phishing URLs of the "clean" kind (https, short, no path) so the shortcut does not help;
-- how each URL was collected and labelled is documented in `data/README_realistic_test.md`.
-
-Results (to be filled in):
-
-| Model | Accuracy on dataset test split | Accuracy on realistic test set | Recall (phishing) | False positive rate (legitimate) |
-|---|---|---|---|---|
-| Hand-written rule | | | | |
-| Random Forest | | | | |
-| MLP | | | | |
-
-I expect a large drop on the realistic set, especially in the false positive rate on legitimate URLs.
-The size of that drop is the main result of this project, more than the accuracy on the original split.
-
-## Setup
+Python 3.12, CPU only. `data/` and `models/` are not in Git, so the dataset must be added by hand.
 
 ```bash
 py -3.12 -m venv .venv
+source .venv/Scripts/activate      # Git Bash on Windows
 pip install -r requirements.txt
+
+python -m src.DL_Model             # train the neural network
+python src/model_comparison.py         # compare the two saved models
 ```
 
-`data/` and `models/` are not in Git: the Kaggle CSV must be copied by hand into `data/`.
+Both commands expect `data/features_split.csv`; the comparison also needs the saved Random Forest in `models/`.
