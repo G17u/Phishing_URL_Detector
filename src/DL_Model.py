@@ -5,6 +5,8 @@ import torch.nn.functional as F
 import numpy as np
 import pandas as pd
 
+from sklearn.metrics import precision_score, recall_score
+
 # device used is always cpu since training isn't intensive
 
 FEATURE_NAMES = [
@@ -47,6 +49,7 @@ features_train = torch.tensor(features_train_np, dtype=torch.float32)
 label_train = torch.tensor(labels_train_np, dtype=torch.float32).unsqueeze(1)
 
 # TEST
+# this data will be used only at the end, after training the whole model
 features_test_np = test_data[FEATURE_NAMES].to_numpy(dtype="float32")
 labels_test_np = test_data[TARGET].to_numpy(dtype="float32")
 
@@ -103,10 +106,10 @@ print(label_val[:10])
 class IsPhishingModel(nn.Module):
     def __init__(self):
         super().__init__()
-        self.layer1 = nn.Linear(in_features=16, out_features=16)
-        self.layer2 = nn.Linear(in_features=16, out_features=16)
-        self.layer3 = nn.Linear(in_features=16, out_features=16)
-        self.output = nn.Linear(in_features=16, out_features=1)
+        self.layer1 = nn.Linear(in_features=16, out_features=32)
+        self.layer2 = nn.Linear(in_features=32, out_features=16)
+        self.layer3 = nn.Linear(in_features=16, out_features=8)
+        self.output = nn.Linear(in_features=8, out_features=1)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         
@@ -132,18 +135,23 @@ URL_Phishing_Model = IsPhishingModel()
 loss_fn = nn.BCELoss()
 
 # starting with 0.01 learning rate
-learning_rate = 0.003
+learning_rate = 0.01
 optimizer = torch.optim.Adam(params=URL_Phishing_Model.parameters(), lr=learning_rate)
 
 scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
     optimizer, 
     mode='min', 
     factor=0.5, 
-    patience=10
+    patience=30
 )
-epochs = 100000
 
-for epoch in range(epochs):
+#epochs = 100000
+epoch = 0
+
+last_loss = 1
+learning_threshold = 0
+
+while learning_threshold < 20:
 
     URL_Phishing_Model.train()
     label_train_pred = URL_Phishing_Model(features_train)
@@ -160,12 +168,44 @@ for epoch in range(epochs):
         label_val_pred = URL_Phishing_Model(features_val)
         val_loss = loss_fn(label_val_pred, label_val)
 
-    #scheduler.step(val_loss)
+    scheduler.step(val_loss)
 
     if epoch % 10 == 0:
         current_lr = optimizer.param_groups[0]['lr']
-        print(f"Epoca {epoch} | train: {loss.item():.4f} | val: {val_loss:.4f} | lr: {current_lr:.2e}")
+        print(f"Epoch {epoch} | train: {loss.item():.4f} | val: {val_loss:.4f} | lr: {current_lr:.2e}")
+
+        if val_loss > last_loss:
+            learning_threshold += 1
+        else:
+            learning_threshold = 0
 
     if val_loss < 0.001:
         break
 
+    last_loss = min(val_loss, last_loss)
+    epoch += 1
+
+print(f"Training finished!!")
+print(f"Final values --> train_loss: {loss.item():.4f} | val_loss: {val_loss:.4f}")
+
+print()
+print()
+
+print(f"Model info on validation set:")
+
+URL_Phishing_Model.eval()
+with torch.no_grad():
+    probs = URL_Phishing_Model(features_val).squeeze(1)
+
+preds = (probs >= 0.5).int()
+
+print(f"Precision: ", precision_score(label_val, preds))
+print(f"Recall: ", recall_score(label_val, preds))
+
+print()
+
+print("SAVING MODEL")
+
+torch.save(URL_Phishing_Model.state_dict(), 'models/URLPhishingDetector.pth')
+
+print("MODEL SAVE COMPLETED!!")
