@@ -5,6 +5,8 @@ from sklearn.metrics import (accuracy_score, precision_score, recall_score,
 
 from sklearn.tree import DecisionTreeClassifier, export_text
 
+import joblib
+
 FEATURE_NAMES = [
         "url_len",
         "is_https",
@@ -35,6 +37,11 @@ X_val, y_val = val[FEATURE_NAMES], val[TARGET]
 
 rf = RandomForestClassifier(n_estimators=200, random_state=42, n_jobs=-1)
 rf.fit(X_train, y_train)
+
+# Saving Model
+joblib.dump(rf, "models/RandomForestDetector.joblib")
+
+# to load use loaded_rf = joblib.load("models/RandomForestDetector.joblib")
 
 pred = rf.predict(X_val)
 proba = rf.predict_proba(X_val)[:, 1]
