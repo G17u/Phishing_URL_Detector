@@ -15,6 +15,8 @@ async def lifespan(app: FastAPI):
     app.state.pytorch_model, app.state.pytorch_mean, app.state.pytorch_std = load_model("pytorch")
     app.state.random_forest_model = load_model("random_forest")
 
+    print("Models loaded!")
+
     yield
 
     # SHUTDOWN
