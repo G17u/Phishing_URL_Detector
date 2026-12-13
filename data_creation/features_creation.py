@@ -1,6 +1,6 @@
 from collections import Counter
 import pandas as pd
-from src.features import extract_features, InvalidURLError
+from features import extract_features, InvalidURLError
 
 df = pd.read_csv("data/Phishing_URL_Dataset.csv")
 df["IsPhishing"] = 1 - df["label"]

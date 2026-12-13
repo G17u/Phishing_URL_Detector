@@ -4,7 +4,7 @@ from pathlib import Path
 import torch
 from torch import nn
 
-import src.DL_Model as dl
+import src_old.DL_Model as dl
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 
@@ -29,3 +29,5 @@ def load_model(model_type: str):
         return model
     else:
         raise ValueError(f"Unkown model: {model_type}")
+
+load_model("pytorch")

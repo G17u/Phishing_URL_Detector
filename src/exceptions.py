@@ -10,9 +10,12 @@ class URLTooLongError(InvalidURLError):
 
 
 
-# prediction exceptions
+# Model exceptions
 class UnkownModelException(ValueError):
     pass
 
 class InvalidParametersException(ValueError):
+    pass
+
+class ModelNotFoundException(Exception):
     pass
