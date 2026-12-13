@@ -2,6 +2,8 @@ import ipaddress
 from urllib.parse import urlsplit, unquote
 import re
 
+from src.exceptions import *
+
 # 500 discards roughly 120 urls, all phishing
 # 1000 discards 19 url, all phishing
 # with 3000 i discard 8 urls, all phishing from the dataset
@@ -12,12 +14,7 @@ RAW_INVALID = re.compile(r'[\x00-\x20\x7f]')
 
 DECODED_CONTROL = re.compile(r'[\x00-\x1f\x7f]')
 
-class InvalidURLError(ValueError):
-    pass
 
-# the extra class is used because if the url is too long, this might be a sign of the url being a phishing url
-class URLTooLongError(InvalidURLError):
-    pass
 
 def _validate_url(url: str)-> str:
     url = url.strip()
