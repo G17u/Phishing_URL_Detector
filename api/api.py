@@ -4,7 +4,7 @@ from typing import Literal
 
 from contextlib import asynccontextmanager
 
-from src.model_loader import load_model
+from model_loader_old import load_model
 from src.predictor import predict as run_prediction
 from src.exceptions import *
 

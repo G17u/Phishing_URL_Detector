@@ -1,6 +1,8 @@
 import pandas as pd
 
-data = pd.read_csv("data/features.csv")
+from config import DATA_DIR
+
+data = pd.read_csv(DATA_DIR/"phiusiil/features.csv")
 
 print(data.shape)
 

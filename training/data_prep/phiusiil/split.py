@@ -1,10 +1,11 @@
 import pandas as pd
 from sklearn.model_selection import GroupShuffleSplit
+from config import DATA_DIR
 from src.features import parse_url
 
 SEED = 42
 
-data = pd.read_csv("data/features.csv")
+data = pd.read_csv(DATA_DIR/"phiusiil/features.csv")
 data["host"] = [parse_url(u)[1] for u in data["URL"]]
 
 gss = GroupShuffleSplit(n_splits=1, test_size=0.15, random_state=SEED)
@@ -35,4 +36,4 @@ print(len(hosts["train"] & hosts["val"]),
       len(hosts["train"] & hosts["test"]),
       len(hosts["val"] & hosts["test"]))
 
-data.to_csv("data/features_split.csv", index=False)
+data.to_csv(DATA_DIR/"phiusiil/features_split.csv", index=False)

@@ -7,6 +7,8 @@ import pandas as pd
 
 from sklearn.metrics import precision_score, recall_score
 
+from config import DATA_DIR, MODELS_DIR
+
 # device used is always cpu since training isn't intensive
 
 FEATURE_NAMES = [
@@ -55,7 +57,7 @@ class IsPhishingModel(nn.Module):
 
 
 if __name__ == "__main__":
-    data = pd.read_csv("data/features_split.csv")
+    data = pd.read_csv(DATA_DIR/"phiusiil/features_split.csv")
 
     #selecting my data splits
 
@@ -208,7 +210,7 @@ if __name__ == "__main__":
 
     print("SAVING MODEL")
 
-    torch.save({"model": URL_Phishing_Model.state_dict(), "mean": mean, "std": std},
-           'models/URLPhishingDetector.pth')
+    torch.save({"model": URL_Phishing_Model.state_dict(), "mean": mean, "std": std}, MODELS_DIR/'pytorch_test/v1/URLPhishingDetector.pth')
 
     print("MODEL SAVE COMPLETED!!")
+

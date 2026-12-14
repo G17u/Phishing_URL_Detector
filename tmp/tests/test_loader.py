@@ -1,4 +1,4 @@
-from src.model_loader import load_model
+from model_loader_old import load_model
 
 # Test PyTorch
 model, mean, std = load_model("pytorch")

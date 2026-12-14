@@ -1,7 +1,8 @@
 import pandas as pd
+from config import DATA_DIR
 from src.features import parse_url
 
-data = pd.read_csv("data/features.csv")
+data = pd.read_csv(DATA_DIR/"phiusiil/features.csv")
 
 hosts = [parse_url(u)[1] for u in data["URL"]]
 

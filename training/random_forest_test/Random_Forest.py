@@ -7,6 +7,8 @@ from sklearn.tree import DecisionTreeClassifier, export_text
 
 import joblib
 
+from config import DATA_DIR, MODELS_DIR
+
 FEATURE_NAMES = [
         "url_len",
         "is_https",
@@ -27,7 +29,7 @@ FEATURE_NAMES = [
 ]
 TARGET = "IsPhishing"
 
-data = pd.read_csv("data/features_split.csv")
+data = pd.read_csv(DATA_DIR/"phiusiil/features_split.csv")
 
 train = data[data["split"] == "train"]
 val = data[data["split"] == "val"]
@@ -39,7 +41,8 @@ rf = RandomForestClassifier(n_estimators=200, random_state=42, n_jobs=-1)
 rf.fit(X_train, y_train)
 
 # Saving Model
-joblib.dump(rf, "models/RandomForestDetector.joblib")
+
+joblib.dump(rf, MODELS_DIR/"random_forest_test/v1/RandomForestDetector.joblib")
 
 # to load use loaded_rf = joblib.load("models/RandomForestDetector.joblib")
 

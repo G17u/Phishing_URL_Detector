@@ -1,8 +1,11 @@
 from collections import Counter
 import pandas as pd
-from features import extract_features, InvalidURLError
 
-df = pd.read_csv("data/Phishing_URL_Dataset.csv")
+from config import DATA_DIR
+from src.features import extract_features
+from src.exceptions import InvalidURLError
+
+df = pd.read_csv(DATA_DIR/"phiusiil/Phishing_URL_Dataset.csv")
 df["IsPhishing"] = 1 - df["label"]
 
 rows = []          # i dizionari di feature degli URL accettati
@@ -33,4 +36,4 @@ data = feats.join(df["IsPhishing"])
 data = data.join(df["URL"])
 print(data.shape, data.isna().sum().sum())
 
-data.to_csv("data/features.csv", index=False)
+data.to_csv(DATA_DIR/"phiusiil/features.csv", index=False)

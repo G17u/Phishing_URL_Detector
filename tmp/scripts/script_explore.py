@@ -1,7 +1,8 @@
 import pandas as pd
 import numpy as np
+from config import DATA_DIR
 
-df = pd.read_csv("data/Phishing_URL_Dataset.csv")
+df = pd.read_csv(DATA_DIR/"phiusiil/Phishing_URL_Dataset.csv")
 
 
 # Analyzing the dataset
