@@ -40,11 +40,8 @@ def predict(request: UrlRequest):
 
     try:
 
-
         model = get_model(request.model_name, request.model_version)        
         ans = run_prediction(request.url, model)
-
-
 
         return {"url": request.url, 
                 "requested_model": request.model_name, 
