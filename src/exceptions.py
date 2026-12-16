@@ -8,7 +8,9 @@ class InvalidURLError(ValueError):
 class URLTooLongError(InvalidURLError):
     pass
 
-
+# data exceptions
+class JsonFilesErrorException(Exception):
+    pass
 
 # Model exceptions
 class UnkownModelException(ValueError):
@@ -18,4 +20,6 @@ class InvalidParametersException(ValueError):
     pass
 
 class ModelNotFoundException(Exception):
+    pass
+class InvalidActivationFunctionException(ValueError):
     pass

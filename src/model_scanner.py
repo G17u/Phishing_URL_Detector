@@ -57,3 +57,10 @@ def list_versions(models_dir: Path, model_name: str) -> list[dict]:
         })
 
     return model_data
+
+def find_version_data(models_dir: Path, model_name: str, model_version: str):
+    versions = list_versions(models_dir, model_name)
+
+    for v in versions:
+        if v["version"] == model_version:
+            return v

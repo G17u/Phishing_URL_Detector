@@ -210,7 +210,7 @@ if __name__ == "__main__":
 
     print("SAVING MODEL")
 
-    torch.save({"model": URL_Phishing_Model.state_dict(), "mean": mean, "std": std}, MODELS_DIR/'pytorch_test/v1/URLPhishingDetector.pth')
+    torch.save(URL_Phishing_Model.state_dict(), MODELS_DIR/'pytorch_test/v1/URLPhishingDetector.pth')
 
     print("MODEL SAVE COMPLETED!!")
 
