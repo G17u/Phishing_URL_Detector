@@ -9,6 +9,8 @@ from sklearn.metrics import precision_score, recall_score
 
 from config import DATA_DIR, MODELS_DIR
 
+from src.pytorch_model_builder.MLP_builder import DynamicMLP
+
 # device used is always cpu since training isn't intensive
 
 FEATURE_NAMES = [
@@ -30,6 +32,12 @@ FEATURE_NAMES = [
         "special_char_ratio"
 ]
 TARGET = "IsPhishing"
+
+architecture = {
+    "type": "mlp",
+    "layers": [16, 32, 16, 8, 1],
+    "activation_function": "leaky_relu"
+}
 
 class IsPhishingModel(nn.Module):
     def __init__(self):
@@ -134,7 +142,9 @@ if __name__ == "__main__":
 
     torch.manual_seed(17)
 
-    URL_Phishing_Model = IsPhishingModel()
+    # URL_Phishing_Model = IsPhishingModel()
+
+    URL_Phishing_Model = DynamicMLP(architecture)
 
     loss_fn = nn.BCELoss()
 

@@ -235,24 +235,25 @@ def extract_features(url: str) -> dict:
 
 # Always call this function before calculating features
 
-def prepare_url(url: str) -> dict:
+def prepare_url(url: str) -> tuple:
 
     url = _validate_url(url)
 
     # new_url is the whole url but without "https://" or "http://"
     o, host, new_url = parse_url(url)
+    return o, host, new_url
 
 
-def url_len(new_url: str):
+def url_len(o, host, new_url: str):
     return len(new_url)
 
-def is_https(o):
+def is_https(o, host, new_url: str):
     if o.scheme == "https":
         return 1
     else:
         return 0
 
-def is_domain_ip(host: str) -> int:
+def is_domain_ip(o, host, new_url: str) -> int:
 
     try:
         ipaddress.ip_address(host)
@@ -260,17 +261,17 @@ def is_domain_ip(host: str) -> int:
     except ValueError:
         return 0
 
-def domain_len(host: str):
+def domain_len(o, host, new_url: str):
     return len(host)
 
-def tld_len(host: str):
+def tld_len(o, host, new_url: str):
     if(_is_ip(host) or host == "" or host.find(".") == -1):
         tld = ""
     else:
         tld = host.rsplit(".")[-1]
     return len(tld)
 
-def char_continuation_rate(host: str) -> float:
+def char_continuation_rate(o, host, new_url: str) -> float:
 
     needed_url = host.strip(".")
 
@@ -282,38 +283,38 @@ def char_continuation_rate(host: str) -> float:
     max_special_chars = max((len(m) for m in re.findall(r'[^A-Za-z0-9]+', needed_url)), default=0)
     return (max_letters+max_digits+max_special_chars)/len(needed_url)
 
-def num_of_labels(host:str) -> int:
+def num_of_labels(o, host, new_url: str) -> int:
     return len(host.split("."))
 
-def num_letters(new_url: str) -> int:
+def num_letters(o, host, new_url: str) -> int:
     return sum(c.isalpha() for c in new_url)
 
-def letter_ratio(new_url: str) -> float:
+def letter_ratio(o, host, new_url: str) -> float:
     if not new_url:
         return 0
-    return _number_of_letters(new_url) / len(new_url)
+    return num_letters(o, host, new_url) / len(new_url)
 
-def num_digits(new_url: str) -> int:
+def num_digits(o, host, new_url: str) -> int:
     return sum(c.isdigit() for c in new_url)
 
-def digit_ratio(new_url: str) -> float:
+def digit_ratio(o, host, new_url: str) -> float:
     if not new_url:
         return 0
-    return _number_of_digits(new_url) / len(new_url)
+    return num_digits(o, host, new_url) / len(new_url)
 
-def num_equals(new_url: str) -> int:
+def num_equals(o, host, new_url: str) -> int:
     return new_url.count("=")
 
-def num_qmarks(new_url: str) -> int:
+def num_qmarks(o, host, new_url: str) -> int:
     return new_url.count("?")
 
-def num_ampersand(new_url: str) -> int:
+def num_ampersand(o, host, new_url: str) -> int:
     return new_url.count("&")
 
-def num_at(new_url: str) -> int:
+def num_at(o, host, new_url: str) -> int:
     return new_url.count("@")
 
-def special_char_ratio(new_url: str) -> float:
+def special_char_ratio(o, host, new_url: str) -> float:
     if not new_url:
         return 0
-    return (len(new_url) - num_digits(new_url) - num_letters(new_url)) / len(new_url)
+    return (len(new_url) - num_digits(o, host, new_url) - num_letters(o, host, new_url)) / len(new_url)

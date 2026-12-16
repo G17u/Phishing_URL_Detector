@@ -5,51 +5,8 @@ import torch
 import torch.nn as nn
 
 from src.exceptions import *
+from src.pytorch_model_builder.MLP_builder import DynamicMLP
 
-
-# class to construct correct Pytorch model
-class DynamicMLP(nn.Module):
-
-    def __init__(self, architecture):
-        super().__init__()
-
-        layers = architecture["layers"]
-        activation_name = architecture["activation_function"]
-
-        ACTIVATIONS = {
-            "relu": nn.ReLU,
-            "leaky_relu": nn.LeakyReLU,
-            "tanh": nn.Tanh,
-            "gelu": nn.GELU,
-            "elu": nn.ELU,
-            "selu": nn.SELU
-        }
-
-        if activation_name not in ACTIVATIONS:
-            raise InvalidActivationFunctionException(f"Activation function not supported: {activation_name}")
-
-        activation = ACTIVATIONS[activation_name]
-
-        modules = []
-
-        for i in range(len(layers) - 1):
-
-            modules.append(
-                nn.Linear(layers[i], layers[i + 1])
-            )
-
-            # Hidden layers
-            if i < len(layers) - 2:
-                modules.append(activation())
-
-            # Output layer
-            else:
-                modules.append(nn.Sigmoid())
-
-        self.model = nn.Sequential(*modules)
-
-    def forward(self, x):
-        return self.model(x)
 
 class Model(ABC):
     def __init__(self, model, metadata: dict):
@@ -85,17 +42,19 @@ class SklearnModel(Model):
         
     
     def predict_proba(self, X):
-        return self._model.predict_proba(X)[:, 1]
+        return self._model.predict_proba(X)[0, 1]
 
 
 class PytorchModel(Model):
 
     @classmethod
     def build_mlp(cls, model_dir: Path, metadata: dict):
-        model = DynamicMLP(metadata["architecture"])
-
-        checkpoint = torch.load(model_dir/metadata["model_file"])
-        model.load_state_dict(checkpoint["model"])
+        try:
+            model = DynamicMLP(metadata["architecture"])
+        except Exception:
+            raise Exception(f"Error in DynamicMLP class")
+        
+        model.load_state_dict(torch.load(model_dir/metadata["model_file"], weights_only=True))
 
         return cls(model, metadata)
 
@@ -105,12 +64,14 @@ class PytorchModel(Model):
 
         if metadata["architecture"]["type"] == "mlp":
             return cls.build_mlp(model_dir, metadata)
+        else:
+            raise JsonFilesErrorException(f"Architecture type stored in metadata is wrong (or not implemented yet)")
 
 
     def predict_proba(self, X):
 
-        mean = self.metadata["scaler"]["mean"]
-        std = self.metadata["scaler"]["std"]
+        mean = torch.tensor(self.metadata["scaler"]["mean"], dtype=torch.float32)
+        std = torch.tensor(self.metadata["scaler"]["std"], dtype=torch.float32)
 
         features_pytorch = torch.tensor(X, dtype=torch.float32)
         features_pytorch = (features_pytorch - mean) / std

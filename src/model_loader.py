@@ -18,13 +18,21 @@ def load_model(models_dir: Path, model_name: str, model_version: str) -> Model:
 
     # this could give an exception if the model is not found
     # the api will decide what to do in that case
+
     data = find_version_data(models_dir, model_name, model_version)
+
+    if data == None:
+        raise UnkownModelException(f"Could not find model")
+
     full_path = data["path"]
 
     
     if data["metadata"]["framework"] == "sklearn":
         return SklearnModel.load(full_path, data["metadata"])
     elif data["metadata"]["framework"] == "pytorch":
-        return PytorchModel.load(full_path, data["metadata"])
+        try:
+            return PytorchModel.load(full_path, data["metadata"])
+        except Exception:
+            raise #Exception(f"Error loading pytorch_model, lru_cache is working")
     else:
-        raise JsonFilesErrorException(f"Metadata of model corrupted")
+        raise JsonFilesErrorException(f"Framework saved in metadata of model corrupted")

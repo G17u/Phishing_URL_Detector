@@ -1,62 +1,52 @@
-from src.features import extract_features
-import numpy as np
-import torch
-
+from src.models import Model
+from src.features import *
 from src.exceptions import *
 
+import numpy as np
 
-def predict(url: str, model_type: str, model, mean=None, std=None):
+FEATURE_FUNCTIONS = {
+        "url_len": url_len,
+        "is_https": is_https,
+        "is_domain_ip": is_domain_ip,
+        "domain_len": domain_len,
+        "tld_len": tld_len,
+        "char_continuation_rate": char_continuation_rate,
+        "num_of_labels": num_of_labels,
+        "num_letters": num_letters,
+        "letter_ratio": letter_ratio,
+        "num_digits": num_digits,
+        "digit_ratio": digit_ratio,
+        "num_equals": num_equals,
+        "num_qmarks": num_qmarks,
+        "num_ampersand": num_ampersand,
+        "num_at": num_at,
+        "special_char_ratio": special_char_ratio
+}
 
-    try:
-        features_raw = extract_features(url=url)
+def predict(url: str, model: Model) -> dict:
+
+    # I could have exceptions here
+    try: 
+        o, host, new_url = prepare_url(url)
     except InvalidURLError:
         raise InvalidURLError(f"Invalid URL submitted")
     except URLTooLongError:
         raise URLTooLongError(f"URL too long: be carefull, it might be phishing")
 
 
-    features_np = np.array(
-        list(features_raw.values()), 
-        dtype=np.float32
-        ).reshape(1, -1)
+    feature_list = []
+    for feature in model.metadata["feature_names"]:
+        func = FEATURE_FUNCTIONS[feature]
+        res = func(o, host, new_url)
+        feature_list.append(res)
 
-    ans = {
-        "prediction": 0,
-        "probability": 0,
-        "is_phishing": False
-    }
-
-    if(model_type == "pytorch"):
-
-        if mean is None or std is None:
-            raise InvalidParametersException(f"Mean and std are mandatory with model_type='pytorch'")
-        
-        features_pytorch = torch.tensor(features_np, dtype=torch.float32)
-        features_pytorch = (features_pytorch - mean) / std
-        
-        model.eval()
-
-        with torch.no_grad():
-            py_prob = model(features_pytorch).item()
-
-        probability = py_prob
-        prediction = int(probability >= 0.5)   
-
-
-    elif(model_type == "random_forest"):
-
-        rf_pred = model.predict(features_np)
-        rf_prob = model.predict_proba(features_np)[:, 1]
-
-        probability = float(rf_prob[0])
-        prediction = int(rf_pred[0])
-
-
-    else:
-        raise UnkownModelException(f"Unknown model type: {model_type}")
-
+    features_np = np.array(feature_list, dtype=np.float32).reshape(1, -1)
+    
+    probability = model.predict_proba(features_np)
+    prediction = int(probability >= model.metadata["threshold"])
+    
     return {
         "prediction": prediction,
         "probability": probability,
-        "is_phishing": (prediction == 1)
+        "is_phishing": prediction == 1
     }

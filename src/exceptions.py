@@ -21,5 +21,6 @@ class InvalidParametersException(ValueError):
 
 class ModelNotFoundException(Exception):
     pass
+
 class InvalidActivationFunctionException(ValueError):
     pass

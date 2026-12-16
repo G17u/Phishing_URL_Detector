@@ -4,7 +4,7 @@ from typing import Literal
 
 from contextlib import asynccontextmanager
 
-from model_loader_old import load_model
+from src.model_loader import get_model
 from src.predictor import predict as run_prediction
 from src.exceptions import *
 
@@ -13,12 +13,7 @@ from src.exceptions import *
 async def lifespan(app: FastAPI):
 
     # STARTUP
-    print("Loading models...")
-
-    app.state.pytorch_model, app.state.pytorch_mean, app.state.pytorch_std = load_model("pytorch")
-    app.state.random_forest_model = load_model("random_forest")
-
-    print("Models loaded!")
+    print("Starting application...")
 
     yield
 
@@ -31,7 +26,8 @@ app = FastAPI(title="Phishing URL Detector",
 
 class UrlRequest(BaseModel):
     url: str = Field(min_length=1)
-    model_type: Literal["pytorch", "random_forest"]
+    model_name: str
+    model_version: str
 
 
 @app.get("/health")
@@ -43,21 +39,16 @@ def health():
 def predict(request: UrlRequest):
 
     try:
-        if request.model_type == "pytorch":
-            ans = run_prediction(url=request.url, model_type=request.model_type, model=app.state.pytorch_model, mean=app.state.pytorch_mean, std=app.state.pytorch_std)
-        
-        elif request.model_type == "random_forest":
-            ans = run_prediction(url=request.url, model_type=request.model_type, model=app.state.random_forest_model)
-        
-        else:
-            raise HTTPException(
-                status_code=400,
-                detail="Unsupported model type"
-            )
+
+
+        model = get_model(request.model_name, request.model_version)        
+        ans = run_prediction(request.url, model)
+
 
 
         return {"url": request.url, 
-                "requested_model": request.model_type, 
+                "requested_model": request.model_name, 
+                "requested_model_version": request.model_version,
                 "answer": ans
                 }
     except InvalidURLError as exc:
@@ -73,5 +64,5 @@ def predict(request: UrlRequest):
     except Exception as exc:
         raise HTTPException(
             status_code=500,
-            detail="Error in elaborating prediction"
+            detail=str(exc)
         )
