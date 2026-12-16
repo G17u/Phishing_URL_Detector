@@ -24,3 +24,6 @@ class ModelNotFoundException(Exception):
 
 class InvalidActivationFunctionException(ValueError):
     pass
+
+class ModelListIncorrectException(Exception):
+    pass
