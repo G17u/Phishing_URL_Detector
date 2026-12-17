@@ -64,3 +64,5 @@ def find_version_data(models_dir: Path, model_name: str, model_version: str):
     for v in versions:
         if v["version"] == model_version:
             return v
+
+    raise ModelNotFoundException(f"Version '{model_version}' of '{model_name} not found'")

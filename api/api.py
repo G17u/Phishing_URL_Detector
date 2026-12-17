@@ -148,6 +148,11 @@ def predict(request: UrlRequest):
             status_code=400,
             detail=str(exc)
         )
+    except ModelNotFoundException as exc:
+        raise HTTPException(
+            status_code=404,
+            detail=str(exc)
+        )
     except Exception as exc:
         raise HTTPException(
             status_code=500,

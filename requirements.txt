@@ -38,6 +38,11 @@ pydantic==2.14.4
 pydantic_core==2.50.5
 pydeck==0.9.4
 pyparsing==3.3.3
+PySide6==6.12.1
+PySide6_Addons==6.12.1
+PySide6_Essentials==6.12.1
+PySide6_Pdf==6.12.1.140
+PySide6_WebEngine==6.12.1.140
 python-dateutil==4.0.0
 python-dotenv==1.2.4
 python-multipart==0.0.34
@@ -48,6 +53,7 @@ rpds-py==2026.9.1
 scikit-learn==1.9.1
 scipy==1.18.1
 setuptools==84.2.1
+shiboken6==6.12.1
 starlette==1.10.0
 streamlit==1.68.0
 sympy==1.14.0
