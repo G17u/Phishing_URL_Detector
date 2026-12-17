@@ -1,6 +1,5 @@
 import pandas as pd
-from sklearn.ensemble import RandomForestClassifier
-import src.DL_Model as dl
+from src.pytorch_model_builder.MLP_builder import DynamicMLP
 
 from sklearn.metrics import (accuracy_score, precision_score, recall_score, confusion_matrix)
 from sklearn.metrics import average_precision_score
@@ -30,11 +29,28 @@ FEATURE_NAMES = [
 ]
 TARGET = "IsPhishing"
 
+architecture = {
+    "type": "mlp",
+    "layers": [16, 32, 16, 8, 1],
+    "activation_function": "leaky_relu"
+}
+
+"""
+
+-----------------------------------------------------
+
+OLD WAY OF LOADING MODELS
+IT DOESN'T WORK ANYMORE WITH CURRENT PROJECT FOLDERS
+
+-----------------------------------------------------
+
+"""
+
 data = pd.read_csv("data/features_split.csv")
 
 random_forest_model = joblib.load("models/RandomForestDetector.joblib")
 
-deep_learning_model = dl.IsPhishingModel()
+deep_learning_model = DynamicMLP(architecture)
 checkpoint = torch.load('models/URLPhishingDetector.pth')
 deep_learning_model.load_state_dict(checkpoint["model"])
 mean, std = checkpoint["mean"], checkpoint["std"]

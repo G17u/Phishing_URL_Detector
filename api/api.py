@@ -45,7 +45,7 @@ def models():
     except Exception as exc:
         raise HTTPException(
             status_code=500,
-            detail=str(exc)
+            detail="Server Error"
         )
 
 
@@ -62,7 +62,7 @@ def versions(model_name: str):
     except Exception as exc:
         raise HTTPException(
             status_code=500,
-            detail=str(exc)
+            detail="Server Error"
         )
     
     version_list = []
@@ -83,7 +83,7 @@ def version_data(model_name: str, version: str):
     except Exception as exc:
         raise HTTPException(
             status_code=500,
-            detail=str(exc)
+            detail="Server Error"
         )
     
     return {
@@ -116,7 +116,7 @@ def compare(request: CompareRequest):
         except Exception as exc:
             raise HTTPException(
                 status_code=500,
-                detail=str(exc)
+                detail="Server Error"
             )
         
         res.append(data)
@@ -151,5 +151,5 @@ def predict(request: UrlRequest):
     except Exception as exc:
         raise HTTPException(
             status_code=500,
-            detail=str(exc)
+            detail="Server Error"
         )

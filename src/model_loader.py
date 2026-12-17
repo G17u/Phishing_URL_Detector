@@ -33,6 +33,6 @@ def load_model(models_dir: Path, model_name: str, model_version: str) -> Model:
         try:
             return PytorchModel.load(full_path, data["metadata"])
         except Exception:
-            raise #Exception(f"Error loading pytorch_model, lru_cache is working")
+            raise
     else:
         raise JsonFilesErrorException(f"Framework saved in metadata of model corrupted")
