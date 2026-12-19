@@ -125,7 +125,7 @@ curl -X POST http://127.0.0.1:8000/predict -H "Content-Type: application/json" \
 ```
 (the probability above is illustrative)
 
-Errors map to status codes: `400` invalid or too-long URL, `404` unknown model or version, `500` unexpected error. Interactive docs are at `/docs`.
+Errors map to status codes: `400` invalid or too-long URL, `404` unknown model or version, `500` unexpected error.
 
 ## GUI
 
