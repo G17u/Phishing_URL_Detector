@@ -131,7 +131,7 @@ Errors map to status codes: `400` invalid or too-long URL, `404` unknown model o
 
 A PySide6 desktop app with three pages: a home page, a **prediction** page (pick a model and version, see its dataset, architecture and metrics, then classify a URL) and a **comparison** page (add models one after another and read their statistics side by side). It only calls the API, and network calls run in background threads so the window never freezes.
 
-The GUI was not the focus of this project, so it was written almost entirely by AI (Claude). My part was deciding how to structure it: the three pages, the rule that it talks to the API only, and what information to show.
+The GUI was not the focus of this project, so it was written almost entirely by AI. My part was deciding how to structure it: the three pages, the rule that it talks to the API only, and what information to show.
 
 ## Usage
 
