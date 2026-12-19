@@ -4,6 +4,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout, QWidget
 )
 
+from gui.catalog import ModelCatalog
 from gui.model_info import ModelInfoCard
 from gui.model_selector import ModelSelector
 from gui.styles import set_level
@@ -18,7 +19,8 @@ class PredictPage(QWidget):
         self.api = api
 
         # ---------- left column: choose a model ----------
-        self.selector = ModelSelector(api)
+        self.catalog = ModelCatalog(api)
+        self.selector = ModelSelector(self.catalog)
         self.info_card = ModelInfoCard(api)
 
         left = QVBoxLayout()
@@ -106,6 +108,7 @@ class PredictPage(QWidget):
     # models added to models/ appear without restarting the app.
     def showEvent(self, event):
         super().showEvent(event)
+        self.catalog.clear()  # forget cached lists: new models may exist
         self.selector.reload()
 
     # ---------- enabling / disabling ----------
@@ -170,8 +173,8 @@ class PredictPage(QWidget):
         set_level(self.prob_bar, "idle")
 
     # ---------- selector events ----------
-    def _on_selection_cleared(self):
-        self.info_card.show_message("No models available.")
+    def _on_selection_cleared(self, message: str):
+        self.info_card.show_message(message)
         self._update_button()
 
     def _on_selector_error(self, message: str):

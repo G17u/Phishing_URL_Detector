@@ -201,6 +201,7 @@ class ModelInfoCard(QFrame):
             self.api.get_version, model, version,
             on_success=lambda data: self._on_loaded(key, data),
             on_error=lambda msg: self._on_failed(key, msg),
+            owner=self,
         )
 
     def show_data(self, data: dict):

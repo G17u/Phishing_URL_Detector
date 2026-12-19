@@ -114,6 +114,15 @@ QProgressBar#probBar {{ background-color: {BORDER}; border: none; border-radius:
 QProgressBar#probBar::chunk {{ border-radius: 5px; background-color: {MUTED}; }}
 QProgressBar#probBar[level="danger"]::chunk {{ background-color: {DANGER}; }}
 QProgressBar#probBar[level="ok"]::chunk     {{ background-color: {OK}; }}
+
+/* ---- scroll areas ---- */
+QScrollArea {{ border: none; background: transparent; }}
+QScrollBar:horizontal {{ height: 10px; background: transparent; margin: 0; }}
+QScrollBar:vertical   {{ width: 10px;  background: transparent; margin: 0; }}
+QScrollBar::handle:horizontal {{ background: #c9ccd6; border-radius: 5px; min-width: 30px; }}
+QScrollBar::handle:vertical   {{ background: #c9ccd6; border-radius: 5px; min-height: 30px; }}
+QScrollBar::add-line, QScrollBar::sub-line {{ width: 0; height: 0; }}
+QScrollBar::add-page, QScrollBar::sub-page {{ background: transparent; }}
 """
 
 

@@ -1,25 +1,33 @@
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QComboBox, QGridLayout, QLabel, QWidget
 
-from gui.workers import run_async
-
 
 class ModelSelector(QWidget):
     """Two linked drop-downs: model, then one of that model's versions.
 
     Picking a model loads its versions; once a (model, version) pair is
     known the selector emits selection_changed(model, version).
+
+    Options:
+      excluded_provider: function returning the (model, version) pairs that
+          must NOT be offered (used by the comparison page, so the same
+          version cannot be added twice).
+      start_empty: show nothing selected until the user picks a model,
+          instead of automatically choosing the first one.
     """
 
     selection_changed = Signal(str, str)  # model, version
-    selection_cleared = Signal()          # no model available at all
+    selection_cleared = Signal(str)       # explanation for the user
     error_occurred = Signal(str)          # message for the user
 
-    def __init__(self, api):
+    def __init__(self, catalog, excluded_provider=None, start_empty=False):
         super().__init__()
-        self.api = api
+        self.catalog = catalog
+        self.excluded_provider = excluded_provider
+        self.start_empty = start_empty
 
         self.model_box = QComboBox()
+        self.model_box.setPlaceholderText("Choose a model...")
         self.version_box = QComboBox()
         self.version_box.setEnabled(False)
 
@@ -47,16 +55,25 @@ class ModelSelector(QWidget):
 
     # ---- public API ----
     def current_selection(self):
-        """(model, version), or None if nothing is selected."""
+        """(model, version), or None if nothing valid is selected."""
+        if not self.version_box.isEnabled():  # versions still loading / none
+            return None
         model = self.model_box.currentText()
         version = self.version_box.currentText()
         return (model, version) if model and version else None
 
     def reload(self):
-        """Ask the API for the model list again, keeping the selection."""
-        run_async(self.api.list_models,
-                  on_success=self._models_loaded,
-                  on_error=self.error_occurred.emit)
+        """Ask for the model list (the catalog may answer from memory)."""
+        self.catalog.get_models(self._models_loaded, self.error_occurred.emit,
+                                owner=self)
+
+    def refresh_exclusions(self):
+        """Re-apply the exclusion rule to the versions already on screen.
+        No network: it works on the catalog's memory."""
+        model = self.model_box.currentText()
+        versions = self.catalog.cached_versions(model) if model else None
+        if versions is not None:
+            self._fill_versions(model, versions, emit=False)
 
     # ---- user actions ----
     def _on_model_chosen(self, _index):
@@ -67,7 +84,7 @@ class ModelSelector(QWidget):
             self.model_box.currentText(), self.version_box.currentText()
         )
 
-    # ---- API results ----
+    # ---- results ----
     def _models_loaded(self, models: list):
         previous = self.model_box.currentText()
         self.model_box.clear()
@@ -76,35 +93,58 @@ class ModelSelector(QWidget):
         if not models:
             self.version_box.clear()
             self.version_box.setEnabled(False)
-            self.selection_cleared.emit()
+            self.selection_cleared.emit("No models available.")
             return
 
         if previous in models:
             self.model_box.setCurrentText(previous)
-        self._load_versions(self.model_box.currentText())
+            self._load_versions(previous)
+        elif self.start_empty:
+            self.model_box.setCurrentIndex(-1)  # wait for the user
+        else:
+            # with a placeholder set, Qt does not auto-select the first item
+            self.model_box.setCurrentIndex(0)
+            self._load_versions(self.model_box.currentText())
 
     def _load_versions(self, model: str):
         self.version_box.setEnabled(False)  # avoid picking while loading
-        run_async(self.api.list_versions, model,
-                  on_success=lambda versions: self._versions_loaded(model, versions),
-                  on_error=self.error_occurred.emit)
+        self.catalog.get_versions(
+            model,
+            lambda versions: self._versions_loaded(model, versions),
+            self.error_occurred.emit,
+            owner=self,
+        )
 
     def _versions_loaded(self, model: str, versions: list):
         if model != self.model_box.currentText():
             return  # stale answer: the user already chose another model
+        self._fill_versions(model, versions, emit=True)
 
+    def _fill_versions(self, model: str, versions: list, emit: bool):
+        taken = self.excluded_provider() if self.excluded_provider else set()
+        available = [v for v in versions if (model, v) not in taken]
+
+        before = self.current_selection()
         previous = self.version_box.currentText()
         self.version_box.clear()
-        self.version_box.addItems(versions)
-        self.version_box.setEnabled(bool(versions))
+        self.version_box.addItems(available)
+        self.version_box.setEnabled(bool(available))
 
-        if not versions:
-            self.selection_cleared.emit()
+        if not available:
+            if emit or before is not None:
+                if versions:
+                    self.selection_cleared.emit(
+                        "All versions of this model are already in the comparison."
+                    )
+                else:
+                    self.selection_cleared.emit("This model has no valid versions.")
             return
 
         # keep the old version if it still exists, otherwise the latest one
-        if previous in versions:
+        if previous in available:
             self.version_box.setCurrentText(previous)
         else:
-            self.version_box.setCurrentIndex(len(versions) - 1)
-        self.selection_changed.emit(model, self.version_box.currentText())
+            self.version_box.setCurrentIndex(len(available) - 1)
+
+        if emit or self.current_selection() != before:
+            self.selection_changed.emit(model, self.version_box.currentText())

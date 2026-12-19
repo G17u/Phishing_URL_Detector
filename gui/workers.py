@@ -7,6 +7,7 @@ back to the main thread through a signal.
 """
 import sys
 
+import shiboken6
 from PySide6.QtCore import QObject, QRunnable, QThreadPool, Signal
 
 from gui.api_client import ApiError
@@ -43,17 +44,28 @@ class _Task(QRunnable):
 _running: set[_Task] = set()
 
 
-def run_async(func, *args, on_success, on_error=None):
+def _guard(callback, owner):
+    """Skip the callback if the widget that asked for the data was deleted
+    in the meantime (e.g. the user removed a comparison column)."""
+    def guarded(*args):
+        if owner is None or shiboken6.isValid(owner):
+            callback(*args)
+    return guarded
+
+
+def run_async(func, *args, on_success, on_error=None, owner=None):
     """Call func(*args) in the background.
 
     on_success(result) or on_error(message) is later called in the main
-    thread, so it is safe to touch widgets inside them.
+    thread, so it is safe to touch widgets inside them. Pass owner=<widget>
+    to have the callbacks skipped if that widget no longer exists.
     """
     task = _Task(func, args)
     _running.add(task)
 
-    task.signals.succeeded.connect(on_success)
-    task.signals.failed.connect(on_error or (lambda msg: print(msg, file=sys.stderr)))
+    on_error = on_error or (lambda msg: print(msg, file=sys.stderr))
+    task.signals.succeeded.connect(_guard(on_success, owner))
+    task.signals.failed.connect(_guard(on_error, owner))
     # Cleanup runs after the callbacks above (slots run in connection order).
     task.signals.succeeded.connect(lambda _: _running.discard(task))
     task.signals.failed.connect(lambda _: _running.discard(task))
