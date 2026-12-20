@@ -39,6 +39,8 @@ class MainWindow(QMainWindow):
 
     def show_home(self):
         self.stack.setCurrentWidget(self.home_page)
+        # check status everytime the home page is accessed
+        run_async(self.api.health, on_success=self.home_page.set_api_status)
 
     def show_predict(self):
         self.stack.setCurrentWidget(self.predict_page)
